@@ -19,10 +19,18 @@ public class GameSettings {
     public static long STARTING_TRASH_APPEARANCE_COOL_DOWN = 2000; // in [ms] - milliseconds
     public static int BULLET_VELOCITY = 200; // in [m/s] - meter per second
     public static int SHOOTING_COOL_DOWN = 1000; // in [ms] - milliseconds
+    public static int BONUS_COOL_DOWN = 10000; // in [ms] - milliseconds
+    public static int BONUS_CHANCE = 25; // in percents
+    public static int LIFE_COOL_DOWN = 10000; // in [ms] - milliseconds
+    public static int LIFE_CHANCE = 25; // in percents
+    public static int MAX_LIVES = 3;
+    public static int SHIELD_DURATION = 10000; // in [ms] - milliseconds
 
     public static final short TRASH_BIT = 2;
     public static final short SHIP_BIT = 4;
     public static final short BULLET_BIT = 8;
+    public static final short BONUS_BIT = 16;
+    public static final short LIFE_BIT = 32;
 
     // Object sizes
 
@@ -30,6 +38,11 @@ public class GameSettings {
     public static final int SHIP_HEIGHT = 150;
     public static final int TRASH_WIDTH = 140;
     public static final int TRASH_HEIGHT = 100;
+    public static final int BONUS_WIDTH = 100;
+    public static final int BONUS_HEIGHT = 100;
+    public static final int LIFE_WIDTH = 70;
+    public static final int LIFE_HEIGHT = 70;
+    public static final int BUBBLE_SIZE = 200;
     public static final int BULLET_WIDTH = 15;
     public static final int BULLET_HEIGHT = 45;
 

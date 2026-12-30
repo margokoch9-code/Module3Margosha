@@ -19,6 +19,10 @@ public class GameResources {
     public static final String BULLET_IMG_PATH = "textures/bullet.png";
     public static final String SHIP_IMG_PATH = "textures/ship.png";
     public static final String TRASH_IMG_PATH = "textures/trash.png";
+    public static final String TRASH_CAN_IMG_PATH = "textures/trash_can.png";
+    public static final String TRASH_BOX_IMG_PATH = "textures/trash_box.png";
+    public static final String BONUS_IMG_PATH = "textures/bonus.png";
+    public static final String BUBBLE_IMG_PATH = "textures/bubble.png";
 
     // Sounds and music for audio
 

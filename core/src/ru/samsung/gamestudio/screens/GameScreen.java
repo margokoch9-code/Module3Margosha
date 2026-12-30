@@ -3,13 +3,16 @@ package ru.samsung.gamestudio.screens;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.ScreenUtils;
 import ru.samsung.gamestudio.*;
 import ru.samsung.gamestudio.components.*;
 import ru.samsung.gamestudio.managers.ContactManager;
 import ru.samsung.gamestudio.managers.MemoryManager;
+import ru.samsung.gamestudio.objects.BonusObject;
 import ru.samsung.gamestudio.objects.BulletObject;
+import ru.samsung.gamestudio.objects.LifeObject;
 import ru.samsung.gamestudio.objects.ShipObject;
 import ru.samsung.gamestudio.objects.TrashObject;
 
@@ -23,6 +26,8 @@ public class GameScreen extends ScreenAdapter {
 
     ArrayList<TrashObject> trashArray;
     ArrayList<BulletObject> bulletArray;
+    ArrayList<BonusObject> bonusArray;
+    ArrayList<LifeObject> lifeArray;
 
     ContactManager contactManager;
 
@@ -52,6 +57,8 @@ public class GameScreen extends ScreenAdapter {
 
         trashArray = new ArrayList<>();
         bulletArray = new ArrayList<>();
+        bonusArray = new ArrayList<>();
+        lifeArray = new ArrayList<>();
 
         shipObject = new ShipObject(
                 GameSettings.SCREEN_WIDTH / 2, 150,
@@ -111,12 +118,32 @@ public class GameScreen extends ScreenAdapter {
 
         if (gameSession.state == GameState.PLAYING) {
             if (gameSession.shouldSpawnTrash()) {
+                String[] pics = {GameResources.TRASH_IMG_PATH, GameResources.TRASH_CAN_IMG_PATH, GameResources.TRASH_BOX_IMG_PATH};
+                String pic = pics[MathUtils.random(2)];
                 TrashObject trashObject = new TrashObject(
                         GameSettings.TRASH_WIDTH, GameSettings.TRASH_HEIGHT,
-                        GameResources.TRASH_IMG_PATH,
+                        pic,
                         myGdxGame.world
                 );
                 trashArray.add(trashObject);
+            }
+
+            if (gameSession.shouldSpawnBonus()) {
+                BonusObject bonusObject = new BonusObject(
+                        GameSettings.BONUS_WIDTH, GameSettings.BONUS_HEIGHT,
+                        GameResources.BONUS_IMG_PATH,
+                        myGdxGame.world
+                );
+                bonusArray.add(bonusObject);
+            }
+
+            if (gameSession.shouldSpawnLife()) {
+                LifeObject lifeObject = new LifeObject(
+                        GameSettings.LIFE_WIDTH, GameSettings.LIFE_HEIGHT,
+                        GameResources.LIVE_IMG_PATH,
+                        myGdxGame.world
+                );
+                lifeArray.add(lifeObject);
             }
 
             if (shipObject.needToShoot()) {
@@ -136,6 +163,8 @@ public class GameScreen extends ScreenAdapter {
             }
 
             updateTrash();
+            updateBonus();
+            updateLife();
             updateBullets();
             backgroundView.move();
             gameSession.updateScore();
@@ -189,6 +218,8 @@ public class GameScreen extends ScreenAdapter {
         myGdxGame.batch.begin();
         backgroundView.draw(myGdxGame.batch);
         for (TrashObject trash : trashArray) trash.draw(myGdxGame.batch);
+        for (BonusObject bonus : bonusArray) bonus.draw(myGdxGame.batch);
+        for (LifeObject life : lifeArray) life.draw(myGdxGame.batch);
         shipObject.draw(myGdxGame.batch);
         for (BulletObject bullet : bulletArray) bullet.draw(myGdxGame.batch);
         topBlackoutView.draw(myGdxGame.batch);
@@ -222,9 +253,45 @@ public class GameScreen extends ScreenAdapter {
                 if (myGdxGame.audioManager.isSoundOn) myGdxGame.audioManager.explosionSound.play(0.2f);
             }
 
+            if (!trashArray.get(i).isInFrame()) {
+                gameSession.missRegistration();
+            }
+
             if (hasToBeDestroyed) {
                 myGdxGame.world.destroyBody(trashArray.get(i).body);
                 trashArray.remove(i--);
+            }
+        }
+    }
+
+    private void updateBonus() {
+        for (int i = 0; i < bonusArray.size(); i++) {
+
+            boolean hasToBeDestroyed = !bonusArray.get(i).isAlive() || !bonusArray.get(i).isInFrame();
+
+            if (!bonusArray.get(i).isAlive()) {
+                shipObject.activateShield();
+            }
+
+            if (hasToBeDestroyed) {
+                myGdxGame.world.destroyBody(bonusArray.get(i).body);
+                bonusArray.remove(i--);
+            }
+        }
+    }
+
+    private void updateLife() {
+        for (int i = 0; i < lifeArray.size(); i++) {
+
+            boolean hasToBeDestroyed = !lifeArray.get(i).isAlive() || !lifeArray.get(i).isInFrame();
+
+            if (!lifeArray.get(i).isAlive()) {
+                shipObject.addLife();
+            }
+
+            if (hasToBeDestroyed) {
+                myGdxGame.world.destroyBody(lifeArray.get(i).body);
+                lifeArray.remove(i--);
             }
         }
     }
@@ -243,6 +310,16 @@ public class GameScreen extends ScreenAdapter {
         for (int i = 0; i < trashArray.size(); i++) {
             myGdxGame.world.destroyBody(trashArray.get(i).body);
             trashArray.remove(i--);
+        }
+
+        for (int i = 0; i < bonusArray.size(); i++) {
+            myGdxGame.world.destroyBody(bonusArray.get(i).body);
+            bonusArray.remove(i--);
+        }
+
+        for (int i = 0; i < lifeArray.size(); i++) {
+            myGdxGame.world.destroyBody(lifeArray.get(i).body);
+            lifeArray.remove(i--);
         }
 
         if (shipObject != null) {

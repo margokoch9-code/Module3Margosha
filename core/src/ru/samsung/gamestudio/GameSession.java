@@ -1,4 +1,5 @@
 package ru.samsung.gamestudio;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.utils.TimeUtils;
 import ru.samsung.gamestudio.managers.MemoryManager;
 
@@ -9,6 +10,8 @@ public class GameSession {
 
     public GameState state;
     long nextTrashSpawnTime;
+    long nextBonusSpawnTime;
+    long nextLifeSpawnTime;
     long sessionStartTime;
     long pauseStartTime;
     private int score;
@@ -24,6 +27,8 @@ public class GameSession {
         sessionStartTime = TimeUtils.millis();
         nextTrashSpawnTime = sessionStartTime + (long) (GameSettings.STARTING_TRASH_APPEARANCE_COOL_DOWN
                 * getTrashPeriodCoolDown());
+        nextBonusSpawnTime = sessionStartTime + GameSettings.BONUS_COOL_DOWN;
+        nextLifeSpawnTime = sessionStartTime + GameSettings.LIFE_COOL_DOWN;
     }
 
     public void pauseGame() {
@@ -55,6 +60,10 @@ public class GameSession {
         destructedTrashNumber += 1;
     }
 
+    public void missRegistration() {
+        destructedTrashNumber -= 1;
+    }
+
     public void updateScore() {
         score = (int) (TimeUtils.millis() - sessionStartTime) / 100 + destructedTrashNumber * 100;
     }
@@ -68,6 +77,22 @@ public class GameSession {
             nextTrashSpawnTime = TimeUtils.millis() + (long) (GameSettings.STARTING_TRASH_APPEARANCE_COOL_DOWN
                     * getTrashPeriodCoolDown());
             return true;
+        }
+        return false;
+    }
+
+    public boolean shouldSpawnBonus() {
+        if (nextBonusSpawnTime <= TimeUtils.millis()) {
+            nextBonusSpawnTime = TimeUtils.millis() + GameSettings.BONUS_COOL_DOWN;
+            return MathUtils.random(1, 100) <= GameSettings.BONUS_CHANCE;
+        }
+        return false;
+    }
+
+    public boolean shouldSpawnLife() {
+        if (nextLifeSpawnTime <= TimeUtils.millis()) {
+            nextLifeSpawnTime = TimeUtils.millis() + GameSettings.LIFE_COOL_DOWN;
+            return MathUtils.random(1, 100) <= GameSettings.LIFE_CHANCE;
         }
         return false;
     }
